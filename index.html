@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家族×仕事 研修学習アプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .timer {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            justify-content: center;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .mode-btn {
+            padding: 12px 30px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .start-screen .description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .quiz-item {
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .quiz-item:last-child {
+            border-bottom: none;
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .question-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .option {
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            font-size: 14px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .explanation {
+            background: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #555;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        .result-screen {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 30px 0;
+        }
+
+        .score-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .score-details .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .score-details .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin: 30px 0;
+        }
+
+        .flashcard {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-5px);
+        }
+
+        .flashcard.flipped {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .flashcard-label {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .control-btn.prev, .control-btn.next {
+            background: #e9ecef;
+            color: #667eea;
+        }
+
+        .control-btn.restart {
+            background: #667eea;
+            color: white;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .progress {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .nav-counter {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 5px;
+            font-size: 13px;
+        }
+
+        .badge.excellent {
+            background: #FFD700;
+            color: #333;
+        }
+
+        .badge.good {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge.fair {
+            background: #FFA500;
+            color: white;
+        }
+
+        .time-warning {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .keypoints {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .keypoint {
+            padding: 12px 15px;
+            background: white;
+            border-left: 4px solid #667eea;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .keypoint strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 家族×仕事 研修学習アプリ</h1>
+            <p>10年の追跡調査が示す、変わる個人・変われない構造</p>
+            <div class="timer">
+                ⏱️ <span id="timer">10:00</span>
+            </div>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="setMode('prelearning')">📖 事前学習</button>
+            <button class="mode-btn" onclick="setMode('review')">🎯 事後復習</button>
+            <button class="mode-btn" onclick="setMode('keypoints')">💡 重要ポイント</button>
+        </div>
+
+        <div class="content">
+            <!-- 事前学習 -->
+            <div id="prelearning" class="section active">
+                <div id="prelearning-start" class="start-screen">
+                    <h2>📖 事前学習へようこそ</h2>
+                    <p class="description">この学習では、研修の基本概念を理解するための問題に取り組みます。<br>難易度は初級～中級で、10分で学べます。</p>
+                    <button class="start-btn" onclick="startQuiz('prelearning')">学習を開始</button>
+                </div>
+                <div id="prelearning-quiz" style="display: none;">
+                    <div class="progress">
+                        <div class="progress-bar" id="prelearning-progress"></div>
+                    </div>
+                    <div id="prelearning-questions"></div>
+                    <div id="prelearning-result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- 事後復習 -->
+            <div id="review" class="section">
+                <div id="review-start" class="start-screen">
+                    <h2>🎯 事後復習へようこそ</h2>
+                    <p class="description">研修で学んだ内容の理解度を確認します。<br>難易度は中級～上級で、応用的な問題に取り組みます。</p>
+                    <button class="start-btn" onclick="startQuiz('review')">復習を開始</button>
+                </div>
+                <div id="review-quiz" style="display: none;">
+                    <div class="progress">
+                        <div class="progress-bar" id="review-progress"></div>
+                    </div>
+                    <div id="review-questions"></div>
+                    <div id="review-result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- 重要ポイント -->
+            <div id="keypoints" class="section">
+                <h2 style="color: #667eea; margin-bottom: 20px;">💡 10分で押さえる重要ポイント</h2>
+                <div class="keypoints">
+                    <div class="keypoint">
+                        <strong>変化1：雇用安定下の単身化</strong><br>
+                        安定雇用の下で生活しつつ、配偶者を持たない人が着実に増加。2015年の16.3%から2024年の21.7%へ上昇。
+                    </div>
+                    <div class="keypoint">
+                        <strong>変化2：「夫婦で働く」選択の拡大</strong><br>
+                        夫婦がともに働く選択が広がり、二人目の就業者がよりしっかり働く傾向が強化。家計を夫婦で支える構図が一般化。
+                    </div>
+                    <div class="keypoint">
+                        <strong>変化3：地方でも進む「家族」と「仕事」の変容</strong><br>
+                        単身正社員の増加や夫婦の働き方の変化は、全国共通で生じている。地方でも「家族」と「仕事」のかたちが着実に変化。
+                    </div>
+                    <div class="keypoint">
+                        <strong>変化4：「子どもを持つ」選択の後退</strong><br>
+                        夫婦の働き方にかかわらず、有配偶者の平均子ども数は減少傾向。特に経済的負担が影響。
+                    </div>
+                    <div class="keypoint">
+                        <strong>持続1：広がらない自営・フリーランス、残される正規・非正規格差</strong><br>
+                        人々の生活基盤は依然として雇用が中心。雇用形態による収入差が依然として存在。
+                    </div>
+                    <div class="keypoint">
+                        <strong>持続2：子どもがいる女性で賃金が低くなる構造</strong><br>
+                        「母親ペナルティ」が依然として存在。出産・育児により女性の賃金が低下する構造は変わらず。
+                    </div>
+                    <div class="keypoint">
+                        <strong>持続3：「家族・親族以外と暮らす」選択の実現しにくさ</strong><br>
+                        単身化が進む中でも、シェアハウス等の選択肢が広がりにくい。心理的・環境的制約がある。
+                    </div>
+                    <div class="keypoint">
+                        <strong>持続4：家事の自動化・外部化への消極性</strong><br>
+                        「手作業」への価値観が依然として強く、自動家電の利用が限定的。文化的な抵抗がある。
+                    </div>
+                    <div class="keypoint">
+                        <strong>3つの問題：二重の足かせ社会</strong><br>
+                        「家族」が「仕事」を制約し、「仕事」が家族形成を制約する悪循環が生じている。
+                    </div>
+                    <div class="keypoint">
+                        <strong>3つの問題：ずるいずるい社会</strong><br>
+                        多様化する中で異なる立場への理解が難しくなり、不公平感が拡大する傾向。
+                    </div>
+                    <div class="keypoint">
+                        <strong>3つの問題：関係縮小化社会</strong><br>
+                        人間関係が「家族」と「仕事」に集中する傾向があり、単身化は孤立リスクを高める。
+                    </div>
+                    <div class="keypoint">
+                        <strong>解決への鍵：業務プロセス、人材育成、柔軟な働き方、風土形成</strong><br>
+                        企業が4つの取り組みを組み合わせることで、多様な人材が活躍できる環境を構築可能。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'prelearning';
+        let currentQuestion = 0;
+        let score = 0;
+        let answers = [];
+        let timeRemaining = 600;
+        let timerInterval;
+
+        const preLearningQuestions = [
+            {
+                question: "2024年における30～59歳人口のうち、単身正社員（同居の子なし）の割合は？",
+                options: ["16.3%", "18.5%", "21.7%", "25.0%"],
+                correct: 2,
+                explanation: "2015年の16.3%から2024年の21.7%へと上昇。雇用安定下での単身化が進んでいます。"
+            },
+            {
+                question: "この10年で変化した傾向として、正しいものは？",
+                options: [
+                    "単身正社員が減少した",
+                    "片働き世帯（正社員と非就業者）が増加した",
+                    "正社員同士の共働きが増加傾向にある",
+                    "非正社員の割合が大幅に増加した"
+                ],
+                correct: 2,
+                explanation: "2019年頃から、正社員同士の共働きが増加傾向にあります。夫婦がともに働く方向に変化しています。"
+            },
+            {
+                question: "報告書で指摘される「4つの持続」の主な内容は何か？",
+                options: [
+                    "変わっていない課題・構造",
+                    "新たに生じた社会問題",
+                    "解決に向けた取り組み",
+                    "企業における施策"
+                ],
+                correct: 0,
+                explanation: "「持続」とは、この10年でも変わっていない課題・構造を指しています。例えば、正規・非正規格差が依然として存在することなど。"
+            },
+            {
+                question: "報告書で述べられている日本の3つの問題のうち、「二重の足かせ社会」とは？",
+                options: [
+                    "仕事と趣味の両立が難しい",
+                    "家族の事情が仕事を制約し、仕事の事情が家族形成を制約する悪循環",
+                    "企業と個人の目標がズレている",
+                    "地方と都市部の格差が拡大している"
+                ],
+                correct: 1,
+                explanation: "「二重の足かせ」は、家族と仕事が互いに選択肢を狭める悪循環を指しています。"
+            }
+        ];
+
+        const reviewQuestions = [
+            {
+                question: "単身正社員の増加の背景として、正しい説明は？",
+                options: [
+                    "結婚の価値が完全に低下した",
+                    "男性は結婚の経済的責任が、女性は自由やキャリアへの制約が壁となっている",
+                    "企業が単身者を優遇する制度を導入した",
+                    "雇用不安から多くの人が結婚を避けている"
+                ],
+                correct: 1,
+                explanation: "男女それぞれが異なる理由で結婚に壁を感じています。結婚の価値そのものは低下していません。"
+            },
+            {
+                question: "「母親ペナルティ」の主な原因として、報告書で示唆されていることは？",
+                options: [
+                    "女性管理職が不足している",
+                    "企業の女性活躍推進が不十分",
+                    "出産・育児により離職・労働時間抑制・能力開発機会の制約が生じる",
+                    "男性の協力が得られない"
+                ],
+                correct: 2,
+                explanation: "複数の要因が重なっています。出産を機に各種制約が生じることが、賃金低下につながります。"
+            },
+            {
+                question: "「関係縮小化社会」が危険な理由として、報告書で示唆されていることは？",
+                options: [
+                    "高齢化が進む",
+                    "つながりは有形無形の支えとなり、キャリア形成や挑戦の源泉であるため",
+                    "企業の生産性が低下する",
+                    "政治参加が減少する"
+                ],
+                correct: 1,
+                explanation: "つながりは心身の健康、生活の安定、キャリア形成など、多くの面で重要な役割を果たします。"
+            },
+            {
+                question: "企業が多様な社員を活かすための4つの取り組みとは何か？",
+                options: [
+                    "給与引上げ、賞与制度、福利厚生充実、経営層の多様化",
+                    "業務プロセス変革、人材育成、柔軟な働き方、仕事外の役割尊重",
+                    "テレワーク導入、短時間勤務制度、育児支援、介護支援",
+                    "採用基準の緩和、研修充実、コーチング、キャリア開発"
+                ],
+                correct: 1,
+                explanation: "これら4つの取り組みを組み合わせることで、多様な人材が活躍できる組織が実現されます。"
+            },
+            {
+                question: "単身者がつながりを持つために有効な方法として、報告書で示唆されているのは？",
+                options: [
+                    "SNSの利用促進",
+                    "企業福利厚生の強化",
+                    "共通の目的がある集合型の学習やコミュニティへの参加",
+                    "婚活支援の充実"
+                ],
+                correct: 2,
+                explanation: "集合型の学習には、多様な接点、継続的なやり取り、共通の目標があり、つながり形成に有効です。"
+            }
+        ];
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(mode).classList.add('active');
+            resetAll();
+        }
+
+        function startQuiz(mode) {
+            currentMode = mode;
+            currentQuestion = 0;
+            score = 0;
+            answers = [];
+            timeRemaining = 600;
+
+            startTimer();
+            renderQuestion(mode);
+
+            document.getElementById(mode + '-start').style.display = 'none';
+            document.getElementById(mode + '-quiz').style.display = 'block';
+        }
+
+        function renderQuestion(mode) {
+            const questions = mode === 'prelearning' ? preLearningQuestions : reviewQuestions;
+            const questionEl = document.getElementById(mode + '-questions');
+            const current = questions[currentQuestion];
+
+            if (currentQuestion < questions.length) {
+                const html = `
+                    <div class="quiz-item">
+                        <div class="question">
+                            <div class="question-number">${currentQuestion + 1}</div>
+                            <div>${current.question}</div>
+                        </div>
+                        <div class="options">
+                            ${current.options.map((option, i) => `
+                                <div class="option" onclick="selectAnswer('${mode}', ${i}, ${current.correct})">
+                                    ${option}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                questionEl.innerHTML = html;
+                updateProgress(mode);
+            }
+        }
+
+        function selectAnswer(mode, selected, correct) {
+            const questions = mode === 'prelearning' ? preLearningQuestions : reviewQuestions;
+            const current = questions[currentQuestion];
+
+            answers.push(selected);
+
+            if (selected === correct) {
+                score++;
+            }
+
+            // Show explanation
+            const options = document.querySelectorAll('.option');
+            options[selected].classList.add(selected === correct ? 'correct' : 'incorrect');
+            options[correct].classList.add('correct');
+
+            const explanation = `<div class="explanation"><strong>💡 解説:</strong> ${current.explanation}</div>`;
+            document.querySelector('.quiz-item').innerHTML += explanation;
+
+            // Disable all options
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+
+            // Next button
+            setTimeout(() => {
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    const nextBtn = `<button class="control-btn next" onclick="continueQuiz('${mode}')">次へ →</button>`;
+                    document.querySelector('.quiz-item').innerHTML += nextBtn;
+                } else {
+                    const finishBtn = `<button class="control-btn restart" onclick="showResult('${mode}')">結果を見る</button>`;
+                    document.querySelector('.quiz-item').innerHTML += finishBtn;
+                }
+            }, 500);
+        }
+
+        function continueQuiz(mode) {
+            renderQuestion(mode);
+            window.scrollTo(0, 0);
+        }
+
+        function showResult(mode) {
+            clearInterval(timerInterval);
+            const questions = mode === 'prelearning' ? preLearningQuestions : reviewQuestions;
+            const percentage = Math.round((score / questions.length) * 100);
+            let badge = '';
+            let message = '';
+
+            if (percentage >= 80) {
+                badge = '<div class="badge excellent">🏆 優秀!</div>';
+                message = '完璧な理解です。研修に向けて充実した準備ができました。';
+            } else if (percentage >= 60) {
+                badge = '<div class="badge good">👍 良好!</div>';
+                message = 'しっかりとした理解ができています。研修でさらに深掘りしましょう。';
+            } else {
+                badge = '<div class="badge fair">📚 要復習</div>';
+                message = '重要ポイントをもう一度確認してから研修に参加しましょう。';
+            }
+
+            const html = `
+                <div class="result-screen">
+                    <h2 style="color: #667eea; margin-bottom: 20px;">学習完了！</h2>
+                    <div class="score-display">${percentage}%</div>
+                    ${badge}
+                    <p style="color: #666; font-size: 16px; margin: 20px 0;">${message}</p>
+                    <div class="score-details">
+                        <div class="detail-item">
+                            <span>正解数</span>
+                            <strong>${score}/${questions.length}</strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>所要時間</span>
+                            <strong>${formatTime(600 - timeRemaining)}</strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>モード</span>
+                            <strong>${mode === 'prelearning' ? '事前学習' : '事後復習'}</strong>
+                        </div>
+                    </div>
+                    <button class="start-btn" onclick="location.reload()">もう一度学習する</button>
+                </div>
+            `;
+            document.getElementById(mode + '-questions').style.display = 'none';
+            document.getElementById(mode + '-result').innerHTML = html;
+            document.getElementById(mode + '-result').style.display = 'block';
+        }
+
+        function updateProgress(mode) {
+            const questions = mode === 'prelearning' ? preLearningQuestions : reviewQuestions;
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById(mode + '-progress').style.width = progress + '%';
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimer();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    alert('時間切れです。結果を表示します。');
+                    showResult(currentMode);
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer').textContent = display;
+
+            if (timeRemaining < 60) {
+                document.getElementById('timer').parentElement.classList.add('time-warning');
+            }
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${minutes}分${secs}秒`;
+        }
+
+        function resetAll() {
+            currentQuestion = 0;
+            score = 0;
+            answers = [];
+            clearInterval(timerInterval);
+            timeRemaining = 600;
+            updateTimer();
+        }
+    </script>
+</body>
+</html>
